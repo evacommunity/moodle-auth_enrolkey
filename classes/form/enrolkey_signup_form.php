@@ -75,6 +75,13 @@ class enrolkey_signup_form extends \login_signup_form {
             $mform->addRule('signup_token', get_string('signup_missing', 'auth_enrolkey'), 'required', null, 'client');
         }
 
+        // Remove city
+        $mform->removeElement('city');
+
+        // Add mobile phone
+        $elementMobilePhone = $mform->createElement('text', 'phone2', get_string('phone2'));
+        $mform->insertElementBefore($elementMobilePhone, 'country');
+
         if ($this->signup_captcha_enabled()) {
             $mform->addElement('recaptcha', 'recaptcha_element', get_string('security_question', 'auth'));
             $mform->addHelpButton('recaptcha_element', 'recaptcha', 'auth');
