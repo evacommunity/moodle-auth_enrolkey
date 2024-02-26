@@ -57,9 +57,6 @@ class enrolkey_profile_form extends \moodleform {
         $mform->addElement('header', 'moodle_optional', get_string('optional', 'form'));
         $mform->setExpanded('moodle_optional', false);
 
-        $mform->addElement('text', 'url', get_string('webpage'), 'maxlength="255" size="50"');
-        $mform->setType('url', core_user::get_property_type('url'));
-
         $removedfields = [];
         if (defined('core_user::REMOVED_FIELDS')) {
             $removedfields = core_user::REMOVED_FIELDS;
