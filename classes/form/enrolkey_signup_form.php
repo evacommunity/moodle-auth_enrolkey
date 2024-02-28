@@ -82,6 +82,12 @@ class enrolkey_signup_form extends \login_signup_form {
         $elementMobilePhone = $mform->createElement('text', 'phone2', get_string('phone2'));
         $mform->insertElementBefore($elementMobilePhone, 'country');
 
+        // Add language
+        $translations = get_string_manager()->get_list_of_translations();                   
+        $elementPrefLang = $mform->createElement('select', 'preflang', get_string('preferredlanguage'), $translations);
+        $mform->insertElementBefore($elementPrefLang, 'country');
+        $mform->setDefault('preflang', current_language());
+
         if ($this->signup_captcha_enabled()) {
             $mform->addElement('recaptcha', 'recaptcha_element', get_string('security_question', 'auth'));
             $mform->addHelpButton('recaptcha_element', 'recaptcha', 'auth');

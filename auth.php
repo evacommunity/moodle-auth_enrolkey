@@ -160,6 +160,10 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         $user->picture = 0;
         $user->imagealt = 0;
         $user->deleted = 0;
+        // Overwriting preferred language from input
+        if (!empty($user->preflang)) {
+            $user->lang = $user->preflang;
+        }
         $emailconfirmation = get_config('auth_enrolkey', 'emailconfirmation');
         // Default setting confirmation not required.
         $user->policyagreed = 1;
