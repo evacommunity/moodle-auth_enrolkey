@@ -273,19 +273,6 @@ class auth_plugin_enrolkey extends auth_plugin_base {
     }
 
     /**
-     * Prints helpful instructions in login/index.php
-     */
-    public function loginpage_hook() {
-        global $CFG;
-
-        if ($CFG->registerauth == $this->authtype && empty($CFG->auth_instructions)) {
-            $url = '/login/signup.php';
-            $CFG->auth_instructions = get_string('signup_auth_instructions', 'auth_enrolkey', $url);
-        }
-
-    }
-
-    /**
      * Returns true if plugin allows confirming of new users.
      *
      * @return bool
