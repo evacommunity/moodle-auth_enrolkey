@@ -252,7 +252,7 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         } else {
             if ($use_enrol_easy) {
                 // assume only matching 1 enrol easy key
-                redirect(new moodle_url('/course/view.php', array('id'=>$availableenrolids)));
+                redirect(new moodle_url('/course/view.php', array('id'=>$availableenrolids[0])));
             } else {
                 redirect(new moodle_url("/auth/enrolkey/view.php", ['ids' => implode(',', $availableenrolids)]));
             }
