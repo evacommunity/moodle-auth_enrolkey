@@ -38,16 +38,21 @@ echo $OUTPUT->header();
 
 if (!empty($availableenrolids)) {
     foreach ($availableenrolids as $enrolid) {
-        $plugin = $DB->get_record('enrol', ['enrol' => 'self', 'id' => $enrolid]);
+        if (get_config('auth_enrolkey', 'enroleasykey')) {
+            $plugin = $DB->get_record('enrol', array('id'=>$enrolid, 'enrol'=>'easy'), '*', MUST_EXIST);
+        } else {
+            $plugin = $DB->get_record('enrol', ['enrol' => 'self', 'id' => $enrolid]);
+        }
+        
         $course = $DB->get_record('course', ['id' => $plugin->courseid]);
 
         $coursecontext = context_course::instance($plugin->courseid);
         $rolenames = role_get_names($coursecontext, ROLENAME_ALIAS, true);
 
         $data = new stdClass();
-        $data->course        = $course->fullname;
+        $data->course        = format_string($course->fullname);
         $data->enrolinstance = $plugin->name;
-        $data->role          = $rolenames[$plugin->roleid];
+        $data->role          = $rolenames[$plugin->roleid]; //TODO: fix value as 0 when enrol easy
         $data->startdate     = date('Y-m-d H:i', $plugin->enrolstartdate);
         $data->enddate       = date('Y-m-d H:i', $plugin->enrolenddate);
         $data->href          = (new moodle_url('/course/view.php', ['id' => $plugin->courseid]))->out();
@@ -67,6 +72,11 @@ if (!empty($availableenrolids)) {
         }
 
         echo $OUTPUT->notification($successoutput, 'notifysuccess');
+
+        // Change UX to go to course page if only matched 1 course
+        if (sizeof($availableenrolids) === 1) {
+            redirect(new moodle_url('/course/view.php', array('id'=>$plugin->courseid)));
+        }
     }
 } else {
     $data = new stdClass();

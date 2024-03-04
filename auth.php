@@ -202,9 +202,9 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         $USER->site = $CFG->wwwroot;
         set_moodle_cookie($USER->username);
 
-        $use_enrol_easy = get_config('auth_enrolkey', 'enroleasykey');
+        // $use_enrol_easy = get_config('auth_enrolkey', 'enroleasykey');
 
-        if ($use_enrol_easy) {
+        if (get_config('auth_enrolkey', 'enroleasykey')) {
             list($availableenrolids, $errors) = $this->enrol_user_enroleasy($user->signup_token);
         } else {
             list($availableenrolids, $errors) = $this->enrol_user($user->signup_token, $notify);
@@ -250,12 +250,12 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         if (empty($availableenrolids)) {
             redirect(new moodle_url('/my/'));
         } else {
-            if ($use_enrol_easy) {
-                // assume only matching 1 enrol easy key
-                redirect(new moodle_url('/course/view.php', array('id'=>$availableenrolids[0])));
-            } else {
+            // if ($use_enrol_easy) {
+            //     // assume only matching 1 enrol easy key
+            //     redirect(new moodle_url('/course/view.php', array('id'=>$availableenrolids[0])));
+            // } else {
                 redirect(new moodle_url("/auth/enrolkey/view.php", ['ids' => implode(',', $availableenrolids)]));
-            }
+            // }
         }
     }
 
@@ -330,7 +330,7 @@ class auth_plugin_enrolkey extends auth_plugin_base {
                     groups_add_member($course->group_id, $USER->id);
                 }
     
-                $availableenrolids[] = $course->course_id;    
+                $availableenrolids[] = $instance->id;
             }
         }
         else {
