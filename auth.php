@@ -201,7 +201,15 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         $USER->loggedin = true;
         $USER->site = $CFG->wwwroot;
         set_moodle_cookie($USER->username);
-        list($availableenrolids, $errors) = $this->enrol_user($user->signup_token, $notify);
+
+        $use_enrol_easy = get_config('auth_enrolkey', 'enroleasyaskey');
+
+        if ($use_enrol_easy) {
+            list($availableenrolids, $errors) = $this->enrol_user_enroleasy($user->signup_token);
+        } else {
+            list($availableenrolids, $errors) = $this->enrol_user($user->signup_token, $notify);
+        }
+
         if (!$notify) {
             return;
         }
@@ -233,14 +241,21 @@ class auth_plugin_enrolkey extends auth_plugin_base {
             );
         }
 
-        // New Enrolkey hook, if configured will redirect the user based on the enrolkey used.
-        \auth_enrolkey\persistent\enrolkey_redirect_mapping::redirect_during_signup($availableenrolids);
+        if (!$use_enrol_easy) {
+            // New Enrolkey hook, if configured will redirect the user based on the enrolkey used.
+            \auth_enrolkey\persistent\enrolkey_redirect_mapping::redirect_during_signup($availableenrolids);
+        }
 
         // If no courses found (empty key) go to dashboard.
         if (empty($availableenrolids)) {
             redirect(new moodle_url('/my/'));
         } else {
-            redirect(new moodle_url("/auth/enrolkey/view.php", ['ids' => implode(',', $availableenrolids)]));
+            if ($use_enrol_easy) {
+                // assume only matching 1 enrol easy key
+                redirect(new moodle_url('/course/view.php', array('id'=>$availableenrolids)));
+            } else {
+                redirect(new moodle_url("/auth/enrolkey/view.php", ['ids' => implode(',', $availableenrolids)]));
+            }
         }
     }
 
@@ -271,6 +286,76 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         }
         return [$availableenrolids, $errors];
     }
+
+    public function enrol_user_enroleasy(string $enrolment_code) {
+        $availableenrolids = [];
+        $errors = [];
+
+        $course = $DB->get_record('enrol_easy', array('enrolmentcode' => $enrolment_code), '*');
+
+        if ($course && $course->course_id) {
+    
+            //$context = context_course::instance($course->instance_id);
+            $studentrole = $DB->get_record('role', array('shortname'=>'student'));
+            $instance = $DB->get_record('enrol', array('courseid'=>$course->course_id, 'enrol'=>'easy'), '*', MUST_EXIST);
+    
+            if ($course) {
+    
+                $plugin = enrol_get_plugin('easy');
+    
+                if ($instance->status == 1) {
+                    // echo $OUTPUT->header();
+                    // echo get_string('error_disabled_course', 'enrol_easy');
+                    // $mform->display();
+                    // echo $OUTPUT->footer();
+                    // exit;
+                    $errors[$course->course_id] = get_string('error_disabled_course', 'enrol_easy');
+                }
+    
+                $now = time();
+    
+                if ($instance->enrolstartdate != 0 && $instance->enrolstartdate > $now) {
+                    // echo $OUTPUT->header();
+                    // echo get_string('error_enrolstartdate', 'enrol_easy');
+                    // $mform->display();
+                    // echo $OUTPUT->footer();
+                    // exit;
+                    $errors[$course->course_id] = get_string('error_enrolstartdate', 'enrol_easy');
+                }
+    
+                if ($instance->enrolenddate != 0 && $instance->enrolenddate < $now) {
+                    // echo $OUTPUT->header();
+                    // echo get_string('error_enrolenddate', 'enrol_easy');
+                    // $mform->display();
+                    // echo $OUTPUT->footer();
+                    // exit;
+                    $errors[$course->course_id] = get_string('error_enrolenddate', 'enrol_easy');
+                }
+    
+                $plugin->enrol_user($instance, $USER->id, $studentrole->id);
+    
+                if ($course->group_id) {
+                    require_once($CFG->dirroot . '/group/lib.php');
+                    groups_add_member($course->group_id, $USER->id);
+                }
+    
+                $availableenrolids[] = $course->course_id;
+                // redirect(new moodle_url('/course/view.php', array('id'=>$course->course_id)));
+                // exit;
+    
+            }
+        }
+        else {
+            // echo $OUTPUT->header();
+            // echo get_string('error_invalid_code', 'enrol_easy');
+            // $mform->display();
+            // echo $OUTPUT->footer();
+            // exit;
+            $errors[$course->course_id] = get_string('error_invalid_code', 'enrol_easy');
+        }
+        return [$availableenrolids, $errors];
+    }
+
 
     /**
      * Returns true if plugin allows confirming of new users.

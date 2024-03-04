@@ -111,3 +111,5 @@ $string['privacy:metadata:auth_enrolkey'] = 'The auth enrolkey plugin.';
 $string['privacy:metadata:auth_enrolkey_redirect:usermodified'] = 'The auth enrolkey redirect user id.';
 $string['privacy:metadata:auth_enrolkey_profile:usermodified'] = 'The auth enrolkey profile user id';
 $string['privacy:metadata:auth_enrolkey_cohort:usermodified'] = 'The auth enrolkey cohort user id';
+$string['settings_enroleasy_title'] = 'Switch to Easy Enrollment';
+$string['settings_enroleasy_description'] = 'Use enrolment keys from <a href="https://moodle.org/plugins/enrol_easy">Easy Enrollment</a> plugin. It must be installed and enabled first.';

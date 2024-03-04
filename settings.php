@@ -38,6 +38,11 @@ if ($hassiteconfig) {
             get_string('settings_required_title', 'auth_enrolkey'),
             get_string('settings_required_description', 'auth_enrolkey'), 1, $options));
 
+    // Supports enrol easy
+    $settings->add(new admin_setting_configselect('auth_enrolkey/enroleasyaskey',
+    get_string('settings_enroleasy_title', 'auth_enrolkey'),
+    get_string('settings_enroleasy_description', 'auth_enrolkey'), 1, $options));
+
     $settings->add(new admin_setting_configselect('auth_enrolkey/recaptcha',
             get_string('recaptcha_key', 'auth_enrolkey'),
             get_string('recaptcha', 'auth_enrolkey'), 0, $options));
