@@ -202,7 +202,7 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         $USER->site = $CFG->wwwroot;
         set_moodle_cookie($USER->username);
 
-        $use_enrol_easy = get_config('auth_enrolkey', 'enroleasyaskey');
+        $use_enrol_easy = get_config('auth_enrolkey', 'enroleasykey');
 
         if ($use_enrol_easy) {
             list($availableenrolids, $errors) = $this->enrol_user_enroleasy($user->signup_token);
@@ -287,7 +287,14 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         return [$availableenrolids, $errors];
     }
 
+    /** Enrols a $USER with a valid $enrolment_code
+     * Logic from https://github.com/dbnschools/moodle-enrol_easy/blob/master/index.php
+     * @param string $enrolment_code
+     * @return array
+     */
     public function enrol_user_enroleasy(string $enrolment_code) {
+        global $DB, $USER;
+        
         $availableenrolids = [];
         $errors = [];
 
@@ -295,7 +302,6 @@ class auth_plugin_enrolkey extends auth_plugin_base {
 
         if ($course && $course->course_id) {
     
-            //$context = context_course::instance($course->instance_id);
             $studentrole = $DB->get_record('role', array('shortname'=>'student'));
             $instance = $DB->get_record('enrol', array('courseid'=>$course->course_id, 'enrol'=>'easy'), '*', MUST_EXIST);
     
@@ -303,32 +309,17 @@ class auth_plugin_enrolkey extends auth_plugin_base {
     
                 $plugin = enrol_get_plugin('easy');
     
-                if ($instance->status == 1) {
-                    // echo $OUTPUT->header();
-                    // echo get_string('error_disabled_course', 'enrol_easy');
-                    // $mform->display();
-                    // echo $OUTPUT->footer();
-                    // exit;
+                if ($instance->status == ENROL_INSTANCE_DISABLED) {
                     $errors[$course->course_id] = get_string('error_disabled_course', 'enrol_easy');
                 }
     
                 $now = time();
     
                 if ($instance->enrolstartdate != 0 && $instance->enrolstartdate > $now) {
-                    // echo $OUTPUT->header();
-                    // echo get_string('error_enrolstartdate', 'enrol_easy');
-                    // $mform->display();
-                    // echo $OUTPUT->footer();
-                    // exit;
                     $errors[$course->course_id] = get_string('error_enrolstartdate', 'enrol_easy');
                 }
     
                 if ($instance->enrolenddate != 0 && $instance->enrolenddate < $now) {
-                    // echo $OUTPUT->header();
-                    // echo get_string('error_enrolenddate', 'enrol_easy');
-                    // $mform->display();
-                    // echo $OUTPUT->footer();
-                    // exit;
                     $errors[$course->course_id] = get_string('error_enrolenddate', 'enrol_easy');
                 }
     
@@ -339,19 +330,12 @@ class auth_plugin_enrolkey extends auth_plugin_base {
                     groups_add_member($course->group_id, $USER->id);
                 }
     
-                $availableenrolids[] = $course->course_id;
-                // redirect(new moodle_url('/course/view.php', array('id'=>$course->course_id)));
-                // exit;
-    
+                $availableenrolids[] = $course->course_id;    
             }
         }
         else {
-            // echo $OUTPUT->header();
-            // echo get_string('error_invalid_code', 'enrol_easy');
-            // $mform->display();
-            // echo $OUTPUT->footer();
-            // exit;
-            $errors[$course->course_id] = get_string('error_invalid_code', 'enrol_easy');
+            // TODO: properly set the error object
+            $errors[] = get_string('error_invalid_code', 'enrol_easy');
         }
         return [$availableenrolids, $errors];
     }

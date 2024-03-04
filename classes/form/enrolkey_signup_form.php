@@ -80,6 +80,7 @@ class enrolkey_signup_form extends \login_signup_form {
 
         // Add mobile phone
         $elementMobilePhone = $mform->createElement('text', 'phone2', get_string('phone2'));
+        $mform->setType('phone2', PARAM_TEXT);
         $mform->insertElementBefore($elementMobilePhone, 'country');
 
         // Add language
@@ -113,7 +114,11 @@ class enrolkey_signup_form extends \login_signup_form {
 
         if ($signuptoken !== '') {
             // For any case where the token is populated, perform a lookup.
-            $tokenisvalid = $this->check_database_for_signuptoken($signuptoken);
+            if (get_config('auth_enrolkey', 'enroleasykey')) {
+                $tokenisvalid = $this->check_database_for_signuptoken_enroleasy($signuptoken);
+            } else {
+                $tokenisvalid = $this->check_database_for_signuptoken($signuptoken);
+            }
 
             if ($tokenisvalid === false) {
                 $errors['signup_token'] = get_string('signup_token_invalid', 'auth_enrolkey');
@@ -174,6 +179,34 @@ class enrolkey_signup_form extends \login_signup_form {
             }
         }
 
+        return $selfenrolinstance;
+    }
+
+    /**
+     * Checks the enrolment records for any matching enrolment key managed by Easy Enrolment.
+     * Logic from https://github.com/dbnschools/moodle-enrol_easy/blob/master/index.php
+     *
+     * @param string $token Returns true on success. False on failure.
+     * @return bool
+     */
+    private function check_database_for_signuptoken_enroleasy($enrolment_code) {
+        global $DB;
+
+        $selfenrolinstance = false;
+
+        $course = $DB->get_record('enrol_easy', array('enrolmentcode' => $enrolment_code), '*');
+
+        if ($course && $course->course_id) {
+    
+            $instance = $DB->get_record('enrol', array('courseid'=>$course->course_id, 'enrol'=>'easy'), '*', MUST_EXIST);
+    
+            if ($course) {
+                $plugin = enrol_get_plugin('easy');
+                if ($instance->status == ENROL_INSTANCE_ENABLED) {
+                    $selfenrolinstance = true;
+                }
+            }
+        }
         return $selfenrolinstance;
     }
 
