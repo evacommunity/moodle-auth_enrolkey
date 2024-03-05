@@ -55,8 +55,11 @@ if (!empty($availableenrolids)) {
         $data = new stdClass();
         $data->course        = format_string($course->fullname);
         $data->enrolinstance = $plugin->name;
-        if (!$use_enrol_easy) {
-            $data->role          = $rolenames[$plugin->roleid]; //TODO: fix value as 0 when enrol easy
+        if ($use_enrol_easy) {
+            $studentrole = $DB->get_record('role', array('shortname'=>get_config('auth_enrolkey', 'enroleasyroleshortname')));
+            $data->role          = $rolenames[$studentrole->id];
+        } else {
+            $data->role          = $rolenames[$plugin->roleid];
         }
         $data->startdate     = date('Y-m-d H:i', $plugin->enrolstartdate);
         $data->enddate       = date('Y-m-d H:i', $plugin->enrolenddate);

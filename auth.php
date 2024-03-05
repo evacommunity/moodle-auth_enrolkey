@@ -202,9 +202,9 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         $USER->site = $CFG->wwwroot;
         set_moodle_cookie($USER->username);
 
-        // $use_enrol_easy = get_config('auth_enrolkey', 'enroleasykey');
+        $use_enrol_easy = get_config('auth_enrolkey', 'enroleasykey');
 
-        if (get_config('auth_enrolkey', 'enroleasykey')) {
+        if ($use_enrol_easy) {
             list($availableenrolids, $errors) = $this->enrol_user_enroleasy($user->signup_token);
         } else {
             list($availableenrolids, $errors) = $this->enrol_user($user->signup_token, $notify);
@@ -246,15 +246,15 @@ class auth_plugin_enrolkey extends auth_plugin_base {
             \auth_enrolkey\persistent\enrolkey_redirect_mapping::redirect_during_signup($availableenrolids);  //TODO: enable for enrol easy
         }
 
-        // only using built-in self enrol will have the successfully enrol message
-        if ($use_enrol_easy) {
-            \core\notification::success(get_string('youenrolledincourse', 'enrol'));
-        }
-
         // If no courses found (empty key) go to dashboard.
         if (empty($availableenrolids)) {
             redirect(new moodle_url('/my/'));
         } else {
+            // only using built-in self enrol will have the successfully enrol message
+            if ($use_enrol_easy) {
+                \core\notification::success(get_string('youenrolledincourse', 'enrol'));
+            }
+
             if (get_config('auth_enrolkey', 'skipviewresults') && sizeof($availableenrolids) === 1) {
 
                 // route to course page directly
