@@ -38,7 +38,10 @@ echo $OUTPUT->header();
 
 if (!empty($availableenrolids)) {
     foreach ($availableenrolids as $enrolid) {
-        if (get_config('auth_enrolkey', 'enroleasykey')) {
+
+        $use_enrol_easy = get_config('auth_enrolkey', 'enroleasykey');
+        
+        if ($use_enrol_easy) {
             $plugin = $DB->get_record('enrol', array('id'=>$enrolid, 'enrol'=>'easy'), '*', MUST_EXIST);
         } else {
             $plugin = $DB->get_record('enrol', ['enrol' => 'self', 'id' => $enrolid]);
@@ -52,7 +55,9 @@ if (!empty($availableenrolids)) {
         $data = new stdClass();
         $data->course        = format_string($course->fullname);
         $data->enrolinstance = $plugin->name;
-        $data->role          = $rolenames[$plugin->roleid]; //TODO: fix value as 0 when enrol easy
+        if (!$use_enrol_easy) {
+            $data->role          = $rolenames[$plugin->roleid]; //TODO: fix value as 0 when enrol easy
+        }
         $data->startdate     = date('Y-m-d H:i', $plugin->enrolstartdate);
         $data->enddate       = date('Y-m-d H:i', $plugin->enrolenddate);
         $data->href          = (new moodle_url('/course/view.php', ['id' => $plugin->courseid]))->out();
