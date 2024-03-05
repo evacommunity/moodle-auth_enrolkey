@@ -72,11 +72,6 @@ if (!empty($availableenrolids)) {
         }
 
         echo $OUTPUT->notification($successoutput, 'notifysuccess');
-
-        // Change UX to go to course page if only matched 1 course
-        if (sizeof($availableenrolids) === 1) {
-            redirect(new moodle_url('/course/view.php', array('id'=>$plugin->courseid)));
-        }
     }
 } else {
     $data = new stdClass();
