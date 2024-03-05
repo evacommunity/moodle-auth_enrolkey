@@ -43,9 +43,13 @@ if ($hassiteconfig) {
         get_string('settings_enroleasy_title', 'auth_enrolkey'),
         get_string('settings_enroleasy_description', 'auth_enrolkey'), 0, $options));
 
-    $settings->add(new admin_setting_configtext('auth_enrolkey/enroleasyroleshortname',
+    $roles = role_fix_names(get_all_roles(), $systemcontext, ROLENAME_ORIGINAL);
+    foreach ($roles as $role) {
+        $optionsrole[$role->shortname]=$role->localname;
+    }
+    $settings->add(new admin_setting_configselect('auth_enrolkey/enroleasyroleshortname',
         get_string('settings_enroleasyroleshortname_title', 'auth_enrolkey'),
-        get_string('settings_enroleasyroleshortname_description', 'auth_enrolkey'), 'student'));
+        get_string('settings_enroleasyroleshortname_description', 'auth_enrolkey'), 'student', $optionsrole));
 
     $settings->add(new admin_setting_configselect('auth_enrolkey/recaptcha',
             get_string('recaptcha_key', 'auth_enrolkey'),
