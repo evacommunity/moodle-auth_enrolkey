@@ -38,16 +38,29 @@ echo $OUTPUT->header();
 
 if (!empty($availableenrolids)) {
     foreach ($availableenrolids as $enrolid) {
-        $plugin = $DB->get_record('enrol', ['enrol' => 'self', 'id' => $enrolid]);
+
+        $use_enrol_easy = get_config('auth_enrolkey', 'enroleasykey');
+        
+        if ($use_enrol_easy) {
+            $plugin = $DB->get_record('enrol', array('id'=>$enrolid, 'enrol'=>'easy'), '*', MUST_EXIST);
+        } else {
+            $plugin = $DB->get_record('enrol', ['enrol' => 'self', 'id' => $enrolid]);
+        }
+        
         $course = $DB->get_record('course', ['id' => $plugin->courseid]);
 
         $coursecontext = context_course::instance($plugin->courseid);
         $rolenames = role_get_names($coursecontext, ROLENAME_ALIAS, true);
 
         $data = new stdClass();
-        $data->course        = $course->fullname;
+        $data->course        = format_string($course->fullname);
         $data->enrolinstance = $plugin->name;
-        $data->role          = $rolenames[$plugin->roleid];
+        if ($use_enrol_easy) {
+            $studentrole = $DB->get_record('role', array('shortname'=>get_config('auth_enrolkey', 'enroleasyroleshortname')));
+            $data->role          = $rolenames[$studentrole->id];
+        } else {
+            $data->role          = $rolenames[$plugin->roleid];
+        }
         $data->startdate     = date('Y-m-d H:i', $plugin->enrolstartdate);
         $data->enddate       = date('Y-m-d H:i', $plugin->enrolenddate);
         $data->href          = (new moodle_url('/course/view.php', ['id' => $plugin->courseid]))->out();

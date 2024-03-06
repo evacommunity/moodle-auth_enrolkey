@@ -38,6 +38,19 @@ if ($hassiteconfig) {
             get_string('settings_required_title', 'auth_enrolkey'),
             get_string('settings_required_description', 'auth_enrolkey'), 1, $options));
 
+    // Supports enrol easy
+    $settings->add(new admin_setting_configselect('auth_enrolkey/enroleasykey',
+        get_string('settings_enroleasy_title', 'auth_enrolkey'),
+        get_string('settings_enroleasy_description', 'auth_enrolkey'), 0, $options));
+
+    $roles = role_fix_names(get_all_roles(), $systemcontext, ROLENAME_ORIGINAL);
+    foreach ($roles as $role) {
+        $optionsrole[$role->shortname]=$role->localname;
+    }
+    $settings->add(new admin_setting_configselect('auth_enrolkey/enroleasyroleshortname',
+        get_string('settings_enroleasyroleshortname_title', 'auth_enrolkey'),
+        get_string('settings_enroleasyroleshortname_description', 'auth_enrolkey'), 'student', $optionsrole));
+
     $settings->add(new admin_setting_configselect('auth_enrolkey/recaptcha',
             get_string('recaptcha_key', 'auth_enrolkey'),
             get_string('recaptcha', 'auth_enrolkey'), 0, $options));
@@ -51,6 +64,10 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configselect('auth_enrolkey/unsuspendaccounts',
         get_string('unsuspendaccounts', 'auth_enrolkey'),
         get_string('unsuspendaccounts_description', 'auth_enrolkey'), 0, $options));
+
+    $settings->add(new admin_setting_configselect('auth_enrolkey/skipviewresults',
+        get_string('settings_skipviewresults_title', 'auth_enrolkey'),
+        get_string('settings_skipviewresults_description', 'auth_enrolkey'), 0, $options));
 
     if (function_exists('totara_cohort_check_and_update_dynamic_cohort_members')) {
         $settings->add(new admin_setting_configcheckbox('auth_enrolkey/totaracohortsync',
