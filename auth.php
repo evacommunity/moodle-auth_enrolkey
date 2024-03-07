@@ -339,7 +339,7 @@ class auth_plugin_enrolkey extends auth_plugin_base {
                 $plugin->enrol_user($instance, $USER->id, $studentrole->id);
     
                 if ($course->group_id) {
-                    require_once($CFG->dirroot . '/group/lib.php');
+                    require_once(__DIR__.'/../../group/lib.php');
                     groups_add_member($course->group_id, $USER->id);
                 }
     
