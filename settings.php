@@ -43,6 +43,7 @@ if ($hassiteconfig) {
         get_string('settings_enroleasy_title', 'auth_enrolkey'),
         get_string('settings_enroleasy_description', 'auth_enrolkey'), 0, $options));
 
+    $systemcontext = context_system::instance();
     $roles = role_fix_names(get_all_roles(), $systemcontext, ROLENAME_ORIGINAL);
     foreach ($roles as $role) {
         $optionsrole[$role->shortname]=$role->localname;
