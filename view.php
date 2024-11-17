@@ -24,6 +24,9 @@
 
 require_once('../../config.php');
 
+// For Enrol Easy
+require_once($CFG->dirroot . '/auth/enrolkey/easy/lib.php');
+
 require_login();
 
 $availableenrolids = required_param('ids', PARAM_TEXT);
@@ -39,7 +42,7 @@ echo $OUTPUT->header();
 if (!empty($availableenrolids)) {
     foreach ($availableenrolids as $enrolid) {
 
-        $use_enrol_easy = get_config('auth_enrolkey', 'enroleasykey');
+        $use_enrol_easy = enroleasy_is_selected();
         
         if ($use_enrol_easy) {
             $plugin = $DB->get_record('enrol', array('id'=>$enrolid, 'enrol'=>'easy'), '*', MUST_EXIST);
