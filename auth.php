@@ -262,7 +262,7 @@ class auth_plugin_enrolkey extends auth_plugin_base {
 
                 // route to course page directly
                 
-                if (get_config('auth_enrolkey', 'enroleasykey')) {
+                if ($use_enrol_easy) {
                     $plugin = $DB->get_record('enrol', array('id'=>$availableenrolids[0], 'enrol'=>'easy'), '*', MUST_EXIST);
                 } else {
                     $plugin = $DB->get_record('enrol', ['enrol' => 'self', 'id' => $availableenrolids[0]]);
