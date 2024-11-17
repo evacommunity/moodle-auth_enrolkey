@@ -24,10 +24,16 @@
 
 defined('MOODLE_INTERNAL') || die;
 
-function enroleasy_is_installed() {
+/**
+ * Use to determine if the enrol easy is available for use
+ */
+function enroleasy_is_enabled() {
     return enrol_is_enabled('easy');
 }
 
-function enroleasy_is_active() {
-    return $this->enrol_easy_is_installed() && get_config('auth_enrolkey', 'enroleasykey');
+/**
+ * Use to determine if the enrol easy is selected as enrol key
+ */
+function enroleasy_is_selected() {
+    return $this->enroleasy_is_enabled() && get_config('auth_enrolkey', 'enroleasykey');
 }
