@@ -205,7 +205,7 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         $USER->site = $CFG->wwwroot;
         set_moodle_cookie($USER->username);
 
-        $use_enrol_easy = enroleasy_is_active();
+        $use_enrol_easy = enroleasy_is_selected();
 
         if ($use_enrol_easy) {
             list($availableenrolids, $errors) = $this->enrol_user_enroleasy($user->signup_token);
