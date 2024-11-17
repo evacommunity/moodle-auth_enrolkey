@@ -24,10 +24,10 @@
 
 defined('MOODLE_INTERNAL') || die;
 
-function enrol_easy_is_installed() {
+function enroleasy_is_installed() {
     return enrol_is_enabled('easy');
 }
 
-function enrol_easy_is_active() {
+function enroleasy_is_active() {
     return $this->enrol_easy_is_installed() && get_config('auth_enrolkey', 'enroleasykey');
 }
