@@ -26,6 +26,7 @@ defined('MOODLE_INTERNAL') || die;
 
 if ($hassiteconfig) {
     require_once($CFG->dirroot . '/auth/enrolkey/auth.php');
+    require_once($CFG->dirroot . '/auth/enrolkey/easy/lib.php');
 
     $options = [get_string('no'), get_string('yes')];
 
@@ -39,7 +40,7 @@ if ($hassiteconfig) {
             get_string('settings_required_description', 'auth_enrolkey'), 1, $options));
 
     // Supports enrol easy
-    if (enrol_is_enabled('easy')) {
+    if (enroleasy_is_enabled()) {
         $settings->add(new admin_setting_configselect('auth_enrolkey/enroleasykey',
             get_string('settings_enroleasy_title', 'auth_enrolkey'),
             get_string('settings_enroleasy_description', 'auth_enrolkey'), 0, $options));
