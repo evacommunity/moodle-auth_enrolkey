@@ -202,6 +202,7 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         $USER->site = $CFG->wwwroot;
         set_moodle_cookie($USER->username);
 
+        // TODO: Check if enrol easy plugin is enabled or not
         $use_enrol_easy = get_config('auth_enrolkey', 'enroleasykey');
 
         if ($use_enrol_easy) {
@@ -311,44 +312,47 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         $availableenrolids = [];
         $errors = [];
 
-        $course = $DB->get_record('enrol_easy', array('enrolmentcode' => $enrolment_code), '*');
-
-        if ($course && $course->course_id) {
-
-            $studentrole = $DB->get_record('role', array('shortname'=>get_config('auth_enrolkey', 'enroleasyroleshortname')));
-            $instance = $DB->get_record('enrol', array('courseid'=>$course->course_id, 'enrol'=>'easy'), '*', MUST_EXIST);
+        // Align with enrol_user to treat as no error if no enrolment_code is inputted
+        if ($enrolment_code) {
+            $course = $DB->get_record('enrol_easy', array('enrolmentcode' => $enrolment_code), '*');
     
-            if ($course) {
+            if ($course && $course->course_id) {
     
-                $plugin = enrol_get_plugin('easy');
-    
-                if ($instance->status == ENROL_INSTANCE_DISABLED) {
-                    $errors[$course->course_id] = get_string('error_disabled_course', 'enrol_easy');
+                $studentrole = $DB->get_record('role', array('shortname'=>get_config('auth_enrolkey', 'enroleasyroleshortname')));
+                $instance = $DB->get_record('enrol', array('courseid'=>$course->course_id, 'enrol'=>'easy'), '*', MUST_EXIST);
+        
+                if ($course) {
+        
+                    $plugin = enrol_get_plugin('easy');
+        
+                    if ($instance->status == ENROL_INSTANCE_DISABLED) {
+                        $errors[$course->course_id] = get_string('error_disabled_course', 'enrol_easy');
+                    }
+        
+                    $now = time();
+        
+                    if ($instance->enrolstartdate != 0 && $instance->enrolstartdate > $now) {
+                        $errors[$course->course_id] = get_string('error_enrolstartdate', 'enrol_easy');
+                    }
+        
+                    if ($instance->enrolenddate != 0 && $instance->enrolenddate < $now) {
+                        $errors[$course->course_id] = get_string('error_enrolenddate', 'enrol_easy');
+                    }
+        
+                    $plugin->enrol_user($instance, $USER->id, $studentrole->id);
+        
+                    if ($course->group_id) {
+                        require_once(__DIR__.'/../../group/lib.php');
+                        groups_add_member($course->group_id, $USER->id);
+                    }
+        
+                    $availableenrolids[] = $instance->id;
                 }
-    
-                $now = time();
-    
-                if ($instance->enrolstartdate != 0 && $instance->enrolstartdate > $now) {
-                    $errors[$course->course_id] = get_string('error_enrolstartdate', 'enrol_easy');
-                }
-    
-                if ($instance->enrolenddate != 0 && $instance->enrolenddate < $now) {
-                    $errors[$course->course_id] = get_string('error_enrolenddate', 'enrol_easy');
-                }
-    
-                $plugin->enrol_user($instance, $USER->id, $studentrole->id);
-    
-                if ($course->group_id) {
-                    require_once(__DIR__.'/../../group/lib.php');
-                    groups_add_member($course->group_id, $USER->id);
-                }
-    
-                $availableenrolids[] = $instance->id;
             }
-        }
-        else {
-            // TODO: properly set the error object
-            $errors[] = get_string('error_invalid_code', 'enrol_easy');
+            else {
+                // TODO: properly set the error object
+                $errors[] = get_string('error_invalid_code', 'enrol_easy');
+            }
         }
         return [$availableenrolids, $errors];
     }
