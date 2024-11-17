@@ -39,6 +39,9 @@ defined('MOODLE_INTERNAL') || die;
 
 require_once($CFG->dirroot . '/login/signup_form.php');
 
+// For Enrol Easy
+require_once($CFG->dirroot . '/auth/enrolkey/easy/lib.php');
+
 /**
  * Class for the enrolkey signup form.
  *
@@ -114,7 +117,7 @@ class enrolkey_signup_form extends \login_signup_form {
 
         if ($signuptoken !== '') {
             // For any case where the token is populated, perform a lookup.
-            if (get_config('auth_enrolkey', 'enroleasykey')) {
+            if (enroleasy_is_selected()) {
                 $tokenisvalid = $this->check_database_for_signuptoken_enroleasy($signuptoken);
             } else {
                 $tokenisvalid = $this->check_database_for_signuptoken($signuptoken);
