@@ -26,6 +26,8 @@ defined('MOODLE_INTERNAL') || die;
 
 if ($hassiteconfig) {
     require_once($CFG->dirroot . '/auth/enrolkey/auth.php');
+
+    // For Enrol Easy
     require_once($CFG->dirroot . '/auth/enrolkey/easy/lib.php');
 
     $options = [get_string('no'), get_string('yes')];
