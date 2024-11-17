@@ -31,6 +31,9 @@ if (file_exists($CFG->dirroot . '/totara/cohort/lib.php')) {
     require_once($CFG->dirroot . '/totara/cohort/lib.php');
 }
 
+// For Enrol Easy
+require_once($CFG->dirroot . '/auth/enrolkey/easy/lib.php');
+
 /**
  * Enrolment key based self-registration.
  * @copyright  2016 Nicholas Hoobin (nicholashoobin@catalyst-au.net)
@@ -202,8 +205,7 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         $USER->site = $CFG->wwwroot;
         set_moodle_cookie($USER->username);
 
-        // TODO: Check if enrol easy plugin is enabled or not
-        $use_enrol_easy = get_config('auth_enrolkey', 'enroleasykey');
+        $use_enrol_easy = enroleasy_is_active();
 
         if ($use_enrol_easy) {
             list($availableenrolids, $errors) = $this->enrol_user_enroleasy($user->signup_token);
@@ -313,7 +315,7 @@ class auth_plugin_enrolkey extends auth_plugin_base {
         $errors = [];
 
         // Align with enrol_user to treat as no error if no enrolment_code is inputted
-        if ($enrolment_code) {
+        if (!empty($enrolment_code)) {
             $course = $DB->get_record('enrol_easy', array('enrolmentcode' => $enrolment_code), '*');
     
             if ($course && $course->course_id) {
