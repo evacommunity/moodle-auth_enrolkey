@@ -35,5 +35,5 @@ function enroleasy_is_enabled() {
  * Use to determine if the enrol easy is selected as enrol key
  */
 function enroleasy_is_selected() {
-    return $this->enroleasy_is_enabled() && get_config('auth_enrolkey', 'enroleasykey');
+    return enroleasy_is_enabled() && get_config('auth_enrolkey', 'enroleasykey');
 }
