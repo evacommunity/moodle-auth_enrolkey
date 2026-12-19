@@ -89,6 +89,17 @@ class enrolkey_signup_form extends \login_signup_form {
             $mform->addRule('signup_token', get_string('signup_missing', 'auth_enrolkey'), 'required', null, 'client');
         }
 
+        // Add mobile phone
+        $elementMobilePhone = $mform->createElement('text', 'phone2', get_string('phone2'));
+        $mform->setType('phone2', PARAM_TEXT);
+        $mform->insertElementBefore($elementMobilePhone, 'country');
+
+        // Add language
+        $translations = get_string_manager()->get_list_of_translations();                   
+        $elementPrefLang = $mform->createElement('select', 'preflang', get_string('preferredlanguage'), $translations);
+        $mform->insertElementBefore($elementPrefLang, 'country');
+        $mform->setDefault('preflang', current_language());
+
         // Preserve the local signup default (hide city), while allowing admins to hide country too.
         $hidefields = get_config('auth_enrolkey', 'hidefields');
         if ($hidefields === false) {
@@ -102,17 +113,6 @@ class enrolkey_signup_form extends \login_signup_form {
                 $mform->removeElement($field);
             }
         }
-
-        // Add mobile phone
-        $elementMobilePhone = $mform->createElement('text', 'phone2', get_string('phone2'));
-        $mform->setType('phone2', PARAM_TEXT);
-        $mform->insertElementBefore($elementMobilePhone, 'country');
-
-        // Add language
-        $translations = get_string_manager()->get_list_of_translations();                   
-        $elementPrefLang = $mform->createElement('select', 'preflang', get_string('preferredlanguage'), $translations);
-        $mform->insertElementBefore($elementPrefLang, 'country');
-        $mform->setDefault('preflang', current_language());
 
         if ($this->signup_captcha_enabled()) {
             $mform->addElement('recaptcha', 'recaptcha_element', get_string('security_question', 'auth'));
