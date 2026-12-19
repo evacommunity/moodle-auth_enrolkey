@@ -27,7 +27,8 @@
 use auth_enrolkey\form\unsuspend_form;
 use auth_enrolkey\utility;
 
-require_once(__DIR__.'/../../config.php');
+// phpcs:disable moodle.Files.RequireLogin.Missing -- Suspended users cannot log in, this page handles un-suspension.
+require_once(__DIR__ . '/../../config.php');
 
 $context = context_system::instance();
 
@@ -38,10 +39,10 @@ if (!get_config('auth_enrolkey', 'unsuspendaccounts') || isloggedin()) {
 }
 
 $PAGE->set_url($baseurl);
+$PAGE->set_context($context);
 $PAGE->set_pagelayout('login');
 $PAGE->set_title(get_string('title_unsuspend', 'auth_enrolkey'));
 $PAGE->set_heading(get_string('heading_unsuspend', 'auth_enrolkey'));
-$PAGE->set_context($context);
 $output = $PAGE->get_renderer('auth_enrolkey');
 
 $form = new unsuspend_form($baseurl);
