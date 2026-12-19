@@ -75,6 +75,20 @@ if ($hassiteconfig) {
         get_string('settings_skipviewresults_title', 'auth_enrolkey'),
         get_string('settings_skipviewresults_description', 'auth_enrolkey'), 0, $options));
 
+    // Allow administrators to hide selected standard signup fields. City remains hidden by default
+    // to preserve this fork's existing signup form behaviour.
+    $hiddenfields = [
+        'city' => get_string('city'),
+        'country' => get_string('country'),
+    ];
+    $settings->add(new admin_setting_configmulticheckbox(
+        'auth_enrolkey/hidefields',
+        get_string('settings_hidefields_title', 'auth_enrolkey'),
+        get_string('settings_hidefields_description', 'auth_enrolkey'),
+        ['city'],
+        $hiddenfields
+    ));
+
     if (function_exists('totara_cohort_check_and_update_dynamic_cohort_members')) {
         $settings->add(new admin_setting_configcheckbox('auth_enrolkey/totaracohortsync',
             get_string('cohortsync', 'auth_enrolkey'),
