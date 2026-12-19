@@ -1,6 +1,6 @@
 # Moodle Enrolment key based self-registration
 
-![GitHub Workflow Status (branch)](https://img.shields.io/github/workflow/status/catalyst/moodle-auth_enrolkey/ci/master?label=ci)
+![GitHub Workflow Status (branch)](https://img.shields.io/github/actions/workflow/status/evacommunity/moodle-auth_enrolkey/ci.yml?branch=master)
 
 This auth plugin combines the best of both email based signup and self enrolment keys into a streamlined process making it much faster for students to get into a course. For the student it saves around 9-10 clicks and avoids context switching between a browser and their email client where they can become easily become disengaged or run into issues if their email is unavailable.
 
@@ -31,7 +31,7 @@ Branches
 
 | Moodle version    | Branch      | PHP   |
 |-------------------| ----------- | ----- |
-| Moodle 3.5 to 4.5 | master      | 7.1+  |
+| Moodle 3.5 to 5.3 | master      | 7.1+  |
 
 Installation
 ------------

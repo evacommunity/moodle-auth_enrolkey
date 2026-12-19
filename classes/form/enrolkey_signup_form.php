@@ -62,6 +62,16 @@ class enrolkey_signup_form extends \login_signup_form {
 
         $mform = $this->_form;
 
+        // Add instructional text and guidance to the standard signup fields.
+        $instructiontext = get_string('signup_form_instructions', 'auth_enrolkey');
+        $instruction = $mform->createElement('static', 'signupinstructions', '', $instructiontext);
+        if ($mform->elementExists('username')) {
+            $mform->insertElementBefore($instruction, 'username');
+            $mform->addHelpButton('username', 'signup_username', 'auth_enrolkey');
+        } else if ($mform->elementExists('email')) {
+            $mform->insertElementBefore($instruction, 'email');
+        }
+
         $element = $mform->createElement('text', 'signup_token', get_string('signup_field_title', 'auth_enrolkey'));
 
         // View https://docs.moodle.org/dev/lib/formslib.php_Form_Definition#setType for more types.
@@ -73,13 +83,11 @@ class enrolkey_signup_form extends \login_signup_form {
 
         // Make the course token field visible earlier.
         $mform->insertElementBefore($element, 'email');
+        $mform->addHelpButton('signup_token', 'signup_enrolkey', 'auth_enrolkey');
 
         if ($this->signup_token_required()) {
             $mform->addRule('signup_token', get_string('signup_missing', 'auth_enrolkey'), 'required', null, 'client');
         }
-
-        // Remove city
-        $mform->removeElement('city');
 
         // Add mobile phone
         $elementMobilePhone = $mform->createElement('text', 'phone2', get_string('phone2'));
@@ -91,6 +99,20 @@ class enrolkey_signup_form extends \login_signup_form {
         $elementPrefLang = $mform->createElement('select', 'preflang', get_string('preferredlanguage'), $translations);
         $mform->insertElementBefore($elementPrefLang, 'country');
         $mform->setDefault('preflang', current_language());
+
+        // Preserve the local signup default (hide city), while allowing admins to hide country too.
+        $hidefields = get_config('auth_enrolkey', 'hidefields');
+        if ($hidefields === false) {
+            $hidefields = ['city'];
+        } else if (is_string($hidefields)) {
+            $hidefields = ($hidefields === '') ? [] : explode(',', $hidefields);
+        }
+        foreach ($hidefields as $field) {
+            $field = trim($field);
+            if ($field !== '' && $mform->elementExists($field)) {
+                $mform->removeElement($field);
+            }
+        }
 
         if ($this->signup_captcha_enabled()) {
             $mform->addElement('recaptcha', 'recaptcha_element', get_string('security_question', 'auth'));
