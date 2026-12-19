@@ -117,3 +117,12 @@ $string['settings_enroleasyroleshortname_title'] = 'Default role of Easy Enrolme
 $string['settings_enroleasyroleshortname_description'] = 'Overwrite default role in Easy Enrolment';
 $string['settings_skipviewresults_title'] = 'Skip view result page';
 $string['settings_skipviewresults_description'] = 'Enable to directly enter the course page upon new signup, only effective if the enrolment key found 1 mapped course.';
+
+// Signup form guidance.
+$string['settings_hidefields_description'] = 'Selected fields will be removed from the signup form.';
+$string['settings_hidefields_title'] = 'Hide signup form fields';
+$string['signup_enrolkey'] = 'Enrolment key';
+$string['signup_enrolkey_help'] = 'Enter the enrolment key provided by your organisation. You will receive this key as part of your onboarding communications.';
+$string['signup_form_instructions'] = 'Fill in all the fields below to create an account. Use the examples and hints if you need help. When all fields are complete, select <strong>Create my new account</strong>.';
+$string['signup_username'] = 'Username';
+$string['signup_username_help'] = 'Choose a username to log in with. Use at least 3 characters. Moodle usernames may contain lowercase letters, numbers, hyphens (-), underscores (_), or periods (.). Examples: jane.smith, jsmith2024, john_doe.';
